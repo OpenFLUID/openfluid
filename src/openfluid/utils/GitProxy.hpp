@@ -84,7 +84,15 @@ class OPENFLUID_API GitProxy : public ProgramProxy<GitProxy>
 
     int clone(const std::string& Path, const std::string& URL, const std::string& LocalName="");
 
+    int fetch(const std::string& Path);
+
     static const std::string getCurrentPosition(const std::string& Path, GIT_POSITION Mode=GIT_POSITION::BRANCH);
+
+    static const std::string getTargetPosition(const std::string& Path, const std::string& Target);
+
+    static const std::string getPinnedFragmentPosition(const std::string& WarePath, const std::string& FragmentPath);
+
+    static const std::string status(const std::string& Path);
 
     static int setRemote(const std::string RepoPath, const std::string RemoteUrl);
 

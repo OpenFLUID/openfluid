@@ -58,6 +58,7 @@
 #include "DataTasks.hpp"
 #include "WareTasks.hpp"
 #include "WorkspaceTasks.hpp"
+#include "FragmentTasks.hpp"
 
 
 // =====================================================================
@@ -184,6 +185,18 @@ int main(int argc, char **argv)
   } 
 
   Parser.addCommand(ReportCmd, &WareSection);
+
+  // ---
+
+  auto StatusFragmentsCmd = openfluid::utils::CommandLineCommand("status-fragments","Display status of fragments "
+                                                                                    "for a workspace");
+  StatusFragmentsCmd.addOptions({{"ware-id","","Ware ID (* for all)", true},
+                                 {"workspace","w","Workspace path",true},
+                                 {"fragment-id","","Fragment ID (* for all)",true},
+                                 {"target","t","Fragment target version (branch, commit hash, tag)", true},
+                                 {"format","","Output format (full|simple)", true},
+                                });
+  Parser.addCommand(StatusFragmentsCmd, &WareSection);  
 
   // --- show paths
 
@@ -413,6 +426,10 @@ int main(int argc, char **argv)
   else if (ActiveCmdStr == "report")  
   {
     return ReportTasks(Parser).process();
+  }
+  else if (ActiveCmdStr == "status-fragments")
+  {
+    return FragmentTasks(Parser).process();
   }
   else if (ActiveCmdStr == "create-ware" ||
            ActiveCmdStr == "import-ware" ||

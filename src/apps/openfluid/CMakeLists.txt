@@ -1,7 +1,7 @@
 
 ADD_EXECUTABLE(${OPENFLUID_CMD_APP}
                 main.cpp
-                InfoTasks.cpp RunTasks.cpp ReportTasks.cpp DataTasks.cpp WareTasks.cpp WorkspaceTasks.cpp
+                InfoTasks.cpp RunTasks.cpp ReportTasks.cpp DataTasks.cpp WareTasks.cpp WorkspaceTasks.cpp FragmentTasks.cpp
               )
 SET_TARGET_PROPERTIES(${OPENFLUID_CMD_APP} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${OFBUILD_DIST_BIN_DIR}")
 

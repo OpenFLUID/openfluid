@@ -433,7 +433,7 @@ bool GitUIProxy::checkout(const QString& Path, const QString& PositionName, bool
       }
       return true;
     }
-    catch (openfluid::utils::GitOperationException)
+    catch (const openfluid::utils::GitOperationException&)
     {
       openfluid::base::log::debug("Git", "Exception during checkout");
       return false;

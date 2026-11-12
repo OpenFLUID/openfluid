@@ -44,6 +44,7 @@
 #include <openfluid/utils/Process.hpp>
 #include <openfluid/base/InternalLogger.hpp>
 #include <openfluid/tools/MiscHelpers.hpp>
+#include <openfluid/tools/FilesystemPath.hpp>
 #include <openfluid/tools/StringHelpers.hpp>
 #include <openfluid/config.hpp>
 
@@ -128,6 +129,7 @@ bool GitProxy::isPathGitRepo(const std::string& Path)
     .Args = {"rev-parse", "--is-inside-work-tree"},
     .WorkDir = Path
   };
+
   openfluid::utils::Process Process(Cmd);
   Process.run();
   return Process.getExitCode() == 0;
@@ -159,6 +161,37 @@ int callRemoteProcess(openfluid::utils::Process::Command Cmd, std::string Contex
 // =====================================================================
 
 
+const std::string getProcessOutput(openfluid::utils::Process::Command Cmd, const std::string& Context, 
+                                   bool OnlyFirstLine = true)
+{
+  openfluid::utils::Process P(Cmd);
+  P.run();
+  const auto& OutLines = P.stdOutLines();
+  std::string OutLinesOneLine = openfluid::tools::join(OutLines, "\n");
+  if (P.getExitCode() == 0 && !OutLines.empty())
+  {
+    if (OnlyFirstLine)
+    {
+      return OutLines.front();
+    }
+    else
+    {
+      return OutLinesOneLine;
+    }
+  }
+  else
+  {
+    openfluid::base::log::debug("Git", Context+" out: " + OutLinesOneLine);
+    openfluid::base::log::error("Git", Context+" err: " + openfluid::tools::join(P.stdErrLines(), "\n"));
+    throw GitOperationException(openfluid::tools::join(P.stdErrLines(), "\n"));
+  }
+}
+
+
+// =====================================================================
+// =====================================================================
+
+
 int GitProxy::clone(const std::string& Path, const std::string& URL, const std::string& LocalName)
 {
   openfluid::utils::Process::Command Cmd{
@@ -167,6 +200,53 @@ int GitProxy::clone(const std::string& Path, const std::string& URL, const std::
     .WorkDir = Path
   };
   return callRemoteProcess(Cmd, "Git clone "+URL+" at "+Path+" as "+LocalName);
+}
+
+
+// =====================================================================
+// =====================================================================
+
+
+const std::string GitProxy::status(const std::string& Path)
+{
+  if(isPathGitRepo(Path))
+  {
+    openfluid::utils::Process::Command Cmd{
+      .Program = m_ExecutablePath,
+      .Args = {"status"},
+      .WorkDir = Path
+    };
+
+    try
+    {
+      return getProcessOutput(Cmd, "Git status for " + Path, false);
+    }
+    catch (const GitOperationException& GitOpEx)
+    {
+      std::string ErrorMsg = "Error with git status command in path : " + Path + 
+                             "-> " + GitOpEx.what();
+      throw GitOperationException(ErrorMsg);
+    }
+  }
+  else 
+  {
+    throw GitOperationException("Path is not a git repository: " + Path);
+  }
+}
+
+
+// =====================================================================
+// =====================================================================
+
+
+int GitProxy::fetch(const std::string& Path)
+{
+  openfluid::utils::Process::Command Cmd{
+    .Program = m_ExecutablePath,
+    .Args = {"fetch", "--all"},
+    .WorkDir = Path
+  };
+  return callRemoteProcess(Cmd, "Git fetch for " + Path);
 }
 
 
@@ -216,6 +296,71 @@ const std::string GitProxy::getCurrentPosition(const std::string& Path, GIT_POSI
       openfluid::base::log::debug("Git", L);
     }
     throw GitOperationException(ErrorMsg);
+  }
+}
+
+
+// =====================================================================
+// =====================================================================
+
+
+const std::string GitProxy::getPinnedFragmentPosition(const std::string& WarePath, const std::string& FragmentPath)
+{
+  if(isPathGitRepo(WarePath))
+  {
+    const auto FragmentPathObj = openfluid::tools::Path(FragmentPath);
+    std::string FragmentArg = "HEAD:" + FragmentPathObj.filename();
+    openfluid::utils::Process::Command Cmd{
+      .Program = m_ExecutablePath,
+      .Args = {"rev-parse", FragmentArg},
+      .WorkDir = WarePath
+    };
+    
+    try
+    {
+      return getProcessOutput(Cmd, "Git pinned fragment commit for " + FragmentPathObj.filename() + " in " + WarePath);
+    }
+    catch (const GitOperationException& GitOpEx)
+    {
+      std::string ErrorMsg = "Error with git pinned fragment commit command in path : " + WarePath;
+      throw GitOperationException(ErrorMsg + " -> " + GitOpEx.what());
+    }
+  }
+  else 
+  {
+    throw GitOperationException("Ware path is not a git repository: " + WarePath);
+  }
+}
+
+
+// =====================================================================
+// =====================================================================
+
+
+const std::string GitProxy::getTargetPosition(const std::string& Path, const std::string& Target)
+{
+  if(isPathGitRepo(Path))
+  {
+    std::string TargetArg = Target + "^{commit}";
+    openfluid::utils::Process::Command Cmd{
+      .Program = m_ExecutablePath,
+      .Args = {"rev-parse", TargetArg},
+      .WorkDir = Path
+    };
+
+    try
+    {
+      return getProcessOutput(Cmd, "Git target position for "+Target+" in " + Path);
+    }
+    catch (const GitOperationException& GitOpEx)
+    {
+      std::string ErrorMsg = "Error with git target position command in path : " + Path;
+      throw GitOperationException(ErrorMsg + " | " + GitOpEx.what());
+    }
+  }
+  else 
+  {
+    throw GitOperationException("Path is not a git repository: " + Path);
   }
 }
 

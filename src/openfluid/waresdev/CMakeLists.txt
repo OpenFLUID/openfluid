@@ -11,6 +11,7 @@ SET(OPENFLUID_WARESDEV_CPP WareSrcHelpers.cpp
                            SimulatorSignatureXMLReader.cpp
                            GhostsHelpers.cpp
                            WareSetManager.cpp
+                           FragmentStatusManager.cpp
                            )
 
 SET(OPENFLUID_WARESDEV_HPP WareSrcHelpers.hpp WareSrcOpsListener.hpp
@@ -23,6 +24,7 @@ SET(OPENFLUID_WARESDEV_HPP WareSrcHelpers.hpp WareSrcOpsListener.hpp
                            SimulatorSignatureXMLReader.hpp
                            GhostsHelpers.hpp
                            WareSetManager.hpp
+                           FragmentStatusManager.hpp
                            )
 
 
