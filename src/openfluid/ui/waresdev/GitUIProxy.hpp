@@ -139,7 +139,7 @@ class OPENFLUID_API GitUIProxy : public QObject, public openfluid::utils::GitPro
 
     TreeStatusInfo status(const QString& Path);
 
-    std::pair<int, QString> launchLocalCommand(const QString& Path, QStringList Args, bool RequiringDotGit = true);
+    std::pair<int, QString> launchLocalCommandUI(const QString& Path, QStringList Args, bool RequiringDotGit = true);
 
     QString statusHtml(const QString& Path, bool WithColorCodes);
 

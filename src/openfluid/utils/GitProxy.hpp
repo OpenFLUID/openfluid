@@ -74,6 +74,8 @@ class OPENFLUID_API GitProxy : public ProgramProxy<GitProxy>
 
     static bool isAvailable();
 
+    static int launchLocalCommand(const std::string& WorkDir, const std::vector<std::string>& Args);
+
     static bool isPathGitRepo(const std::string& Path);
 
     static bool canGetBranch()

@@ -67,28 +67,9 @@ openfluid::utils::GitProxy Git;
 // =====================================================================
 
 
-int startGitProcess(const openfluid::tools::Path& WorkDir, const std::vector<std::string>& Args)
-{
-  openfluid::utils::Process::Command Cmd{
-    .Program = Git.getExecutablePath(),
-    .Args = Args,
-    .WorkDir = WorkDir.toGeneric()
-  };
-
-  openfluid::utils::Process P(Cmd);
-  P.run();
-
-  return P.getExitCode();
-}
-
-
-// =====================================================================
-// =====================================================================
-
-
 int gitInit(const openfluid::tools::Path& WorkDir)
 {
-  return startGitProcess(WorkDir, {"init"});
+  return Git.launchLocalCommand(WorkDir.toGeneric(), {"init"});
 }
 
 
@@ -98,8 +79,8 @@ int gitInit(const openfluid::tools::Path& WorkDir)
 
 int gitConfig(const openfluid::tools::Path& WorkDir)
 {
-  return startGitProcess(WorkDir, {"config", "user.email", "you@example.com"}) +
-         startGitProcess(WorkDir, {"config", "user.name", "Your name"});
+  return Git.launchLocalCommand(WorkDir.toGeneric(), {"config", "user.email", "you@example.com"}) +
+         Git.launchLocalCommand(WorkDir.toGeneric(), {"config", "user.name", "Your name"});
 }
 
 
@@ -109,7 +90,7 @@ int gitConfig(const openfluid::tools::Path& WorkDir)
 
 int gitAddSubmodule(const openfluid::tools::Path& WorkDir, const openfluid::tools::Path& FragmentPath)
 {
-  return startGitProcess(WorkDir, {"-c", "protocol.file.allow=always",
+  return Git.launchLocalCommand(WorkDir.toGeneric(), {"-c", "protocol.file.allow=always",
                                    "submodule", "add", FragmentPath.toGeneric()});
 }
 
@@ -120,7 +101,7 @@ int gitAddSubmodule(const openfluid::tools::Path& WorkDir, const openfluid::tool
 
 int gitCommit(const openfluid::tools::Path& WorkDir, const std::string& Message)
 {
-  return startGitProcess(WorkDir, {"commit", "-m", Message});
+  return Git.launchLocalCommand(WorkDir.toGeneric(), {"commit", "-m", Message});
 }
 
 
@@ -134,7 +115,7 @@ int gitAddFile(const openfluid::tools::Path& WorkDir, const std::string& FileNam
   File.open(WorkDir.fromThis(FileName).toGeneric());
   File.close();
 
-  return startGitProcess(WorkDir, {"add", "-A"});
+  return Git.launchLocalCommand(WorkDir.toGeneric(), {"add", "-A"});
 }
 
 
@@ -196,7 +177,7 @@ BOOST_AUTO_TEST_CASE(check_fragment)
   auto FragmentRelativePath = RepoPath.fromThis(FragmentID);
   FragmentRelativePath.removeDirectory();
   FragmentRelativePath.makeDirectory();
-  // // Redirect the submodule's git to the externalized fragment repo
+  // Redirect the submodule's git to the externalized fragment repo
   {
     std::ofstream GitFile(FragmentRelativePath.fromThis(".git").toGeneric());
     GitFile << "gitdir: " << FragmentPath.fromThis(".git").toGeneric() << "\n";

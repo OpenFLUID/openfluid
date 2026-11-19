@@ -320,7 +320,7 @@ std::pair<bool, QString>  GitUIProxy::removeSubmodule(const QString& MainPathStr
   // 1. remove submodule from git tracking
   QStringList Args;
   Args << "rm" << "-f" << SubmodulePathString;
-  auto RmReturn = launchLocalCommand(MainPathString, Args);
+  auto RmReturn = launchLocalCommandUI(MainPathString, Args);
   if (RmReturn.first != 0)
   {
     SummaryStatusCode = 1;
@@ -406,12 +406,12 @@ bool GitUIProxy::checkout(const QString& Path, const QString& PositionName, bool
   if (New)
   {
     QStringList Args = {"checkout", "-b", PositionName, "--progress"};
-    ExitData = launchLocalCommand(Path, Args);
+    ExitData = launchLocalCommandUI(Path, Args);
   }
   else
   {
     QStringList Args = {"checkout", PositionName, "--progress"};
-    ExitData = launchLocalCommand(Path, Args);
+    ExitData = launchLocalCommandUI(Path, Args);
   }
   if (canGetBranch())
   {
@@ -470,7 +470,7 @@ GitUIProxy::TreeStatusInfo GitUIProxy::status(const QString& Path)
   
   QStringList Args = {"status","--porcelain","--ignored","-b"};
 
-  QString Out = launchLocalCommand(Path, Args).second;
+  QString Out = launchLocalCommandUI(Path, Args).second;
 
   TreeStatus.m_BranchName = Out.section('\n', 0, 0).section(' ', 1).section("...", 0, 0);
 
@@ -539,7 +539,7 @@ GitUIProxy::TreeStatusInfo GitUIProxy::status(const QString& Path)
 // =====================================================================
 
 
-std::pair<int, QString> GitUIProxy::launchLocalCommand(const QString& Path, QStringList Args, bool RequiringDotGit)
+std::pair<int, QString> GitUIProxy::launchLocalCommandUI(const QString& Path, QStringList Args, bool RequiringDotGit)
 {
   QDir PathDir(Path);
 
@@ -579,7 +579,7 @@ QString GitUIProxy::statusHtml(const QString& Path, bool WithColorCodes)
 
   Args << "status";
 
-  return launchLocalCommand(Path, Args).second;
+  return launchLocalCommandUI(Path, Args).second;
 }
 
 
@@ -598,7 +598,7 @@ QString GitUIProxy::logHtml(const QString& Path, bool WithColorCodes)
     Args << "--color";
   }
 
-  return launchLocalCommand(Path, Args).second;
+  return launchLocalCommandUI(Path, Args).second;
 }
 
 
@@ -610,7 +610,7 @@ QString GitUIProxy::logHtml(const QString& Path, bool WithColorCodes)
 {
   QStringList Args;
   Args << "init";
-  return launchLocalCommand(Path, Args, false).second;
+  return launchLocalCommandUI(Path, Args, false).second;
 }
 
 

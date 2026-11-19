@@ -122,24 +122,6 @@ bool GitProxy::isAvailable()
 // =====================================================================
 
 
-bool GitProxy::isPathGitRepo(const std::string& Path)
-{
-  openfluid::utils::Process::Command Cmd{
-    .Program = m_ExecutablePath,
-    .Args = {"rev-parse", "--is-inside-work-tree"},
-    .WorkDir = Path
-  };
-
-  openfluid::utils::Process Process(Cmd);
-  Process.run();
-  return Process.getExitCode() == 0;
-}
-
-
-// =====================================================================
-// =====================================================================
-
-
 int callRemoteProcess(openfluid::utils::Process::Command Cmd, std::string Context)
 {
   openfluid::utils::Process P(Cmd);
@@ -154,6 +136,38 @@ int callRemoteProcess(openfluid::utils::Process::Command Cmd, std::string Contex
     openfluid::base::log::error("Git", Context+" err: "+openfluid::tools::join(P.stdErrLines(), "\n"));
   }
   return P.getExitCode();
+}
+
+
+// =====================================================================
+// =====================================================================
+
+
+int GitProxy::launchLocalCommand(const std::string& WorkDir, const std::vector<std::string>& Args)
+{
+  openfluid::utils::Process::Command Cmd
+  {
+    .Program = m_ExecutablePath,
+    .Args = Args,
+    .WorkDir = WorkDir
+  };
+
+  return callRemoteProcess(Cmd, "git " + openfluid::tools::join(Args, " "));
+}
+
+
+// =====================================================================
+// =====================================================================
+
+
+bool GitProxy::isPathGitRepo(const std::string& Path)
+{
+  openfluid::utils::Process::Command Cmd{
+    .Program = m_ExecutablePath,
+    .Args = {"rev-parse", "--is-inside-work-tree"},
+    .WorkDir = Path
+  };
+  return callRemoteProcess(Cmd, "Check if git repo: " + Path) == 0;
 }
 
 
