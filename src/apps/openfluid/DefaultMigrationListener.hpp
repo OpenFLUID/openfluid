@@ -45,12 +45,12 @@
 #include <iomanip>
 
 #include <openfluid/waresdev/WareSrcMigratorListener.hpp>
+#include <openfluid/waresdev/DefaultWareSrcOpsListener.hpp>
 #include <openfluid/tools/Console.hpp>
 
-#include "DefaultWareSrcOpsListener.hpp"
 
-
-class DefaultMigrationListener : public openfluid::waresdev::WareSrcMigratorListener, public DefaultWareSrcOpsListener
+class DefaultMigrationListener : public openfluid::waresdev::WareSrcMigratorListener, 
+                                 public openfluid::waresdev::DefaultWareSrcOpsListener
 {
 
   public:

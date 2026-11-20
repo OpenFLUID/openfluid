@@ -43,8 +43,10 @@
 
 #include <string>
 
+#include <openfluid/waresdev/FragmentStatusListener.hpp>
 #include <openfluid/tools/FilesystemPath.hpp>
 #include <openfluid/utils/GitProxy.hpp>
+#include <openfluid/ware/TypeDefs.hpp>
 #include <openfluid/dllexport.hpp>
 
 
@@ -58,11 +60,15 @@ class OPENFLUID_API FragmentStatusManager
 {
   private:
 
-    const openfluid::tools::Path m_WaresdevPath;
+    const openfluid::tools::Path m_WorkspacePath;
 
     const std::string m_WareID;
 
     const std::string m_FragmentID;
+
+    const openfluid::ware::WareType m_WareType;
+
+    std::unique_ptr<FragmentStatusListener> mp_Listener;
 
     const std::string m_Target;
 
@@ -70,27 +76,51 @@ class OPENFLUID_API FragmentStatusManager
 
     openfluid::utils::GitProxy m_Git;
 
+    const std::string m_IntegratedMode = "integrated";
+
+    const std::string m_ExternalizedMode = "externalized";
+
+    std::string commitInfo(const std::string& Label, const std::string& Pos, const std::string& Ref);
+
   public:
+
+    enum class FragmentAlignment
+    {
+      ALIGNED,
+      AHEAD, // ahead of a target position 
+      BEHIND, // behind a target position 
+      DIVERGED
+    };
+
+    struct FragmentStatus
+    {
+      FragmentAlignment Alignment;
+      std::string CurrentPos; // commit hash
+      std::string TargetPos; // commit hash
+      unsigned int AheadCount = 0;
+      unsigned int BehindCount = 0;
+    };
 
     /**
       Constructs a fragment status manager
-      @param[in] WaresdevPath The workspace path to search for the fragments
+      @param[in] WorkspacePath The workspace path to search for the fragments
       @param[in] WareID Ware parent ID of the fragment(s) (Can be '*' to check all wares in WorkspacePath) 
       @param[in] FragmentID Fragment ID to status (Can be '*' to status all fragments from WareID) 
       @param[in] Target Fragment target version (branch, commit hash, tag)
-      @param[in] Format Output format (full or simple)
     */
-    FragmentStatusManager(const openfluid::tools::Path& WaresdevPath, const std::string& WareID, 
-                          const std::string& FragmentID, const std::string& Target = "", 
-                          const std::string& Format = "Full");
+    FragmentStatusManager(const openfluid::tools::Path& WorkspacePath, const std::string& WareID, 
+                          const std::string& FragmentID, openfluid::ware::WareType WareType, 
+                          std::unique_ptr<FragmentStatusListener> Listener, const std::string& Target = "");
 
     ~FragmentStatusManager();
 
-    void displayFragmentStatus(const openfluid::tools::Path& WarePath, 
-                               const openfluid::tools::Path& FragmentPath);
+    void handleFragmentStatus(const openfluid::tools::Path& WarePath, 
+                              const openfluid::tools::Path& FragmentPath);
 
-    bool statusByFragment(const openfluid::tools::Path& WarePath, 
-                          const openfluid::tools::Path& FragmentPath);
+    std::string getCommitReferences(const std::string& Path, const std::string& CommitHash);
+
+    FragmentStatus statusByFragment(const openfluid::tools::Path& WarePath, 
+                                    const openfluid::tools::Path& FragmentPath);
 
     void statusByWare(const openfluid::tools::Path& WarePath);
     

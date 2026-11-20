@@ -37,8 +37,8 @@
 */
 
 
-#ifndef __OPENFLUID_CMDLINEAPP_DEFAULTWARESRCOPSLISTENER_HPP__
-#define __OPENFLUID_CMDLINEAPP_DEFAULTWARESRCOPSLISTENER_HPP__
+#ifndef __OPENFLUID_WARESDEV_DEFAULTWARESRCOPSLISTENER_HPP__
+#define __OPENFLUID_WARESDEV_DEFAULTWARESRCOPSLISTENER_HPP__
 
 
 #include <iostream>
@@ -47,6 +47,8 @@
 #include <openfluid/waresdev/WareSrcOpsListener.hpp>
 #include <openfluid/tools/Console.hpp>
 
+
+namespace openfluid { namespace waresdev {
 
 class DefaultWareSrcOpsListener : virtual public openfluid::waresdev::WareSrcOpsListener
 {
@@ -107,7 +109,7 @@ class DefaultWareSrcOpsListener : virtual public openfluid::waresdev::WareSrcOps
       m_Verbose = Enabled;
     }
 
-    void stageMessage(const std::string& Msg)
+    virtual void stageMessage(const std::string& Msg)
     {
       if (m_Verbose)
       {
@@ -123,5 +125,6 @@ class DefaultWareSrcOpsListener : virtual public openfluid::waresdev::WareSrcOps
 
 };
 
+} } //namespaces
 
-#endif /* __OPENFLUID_CMDLINEAPP_DEFAULTDOCALYZELISTENER_HPP__ */
+#endif /* __OPENFLUID_WARESDEV_DEFAULTWARESRCOPSLISTENER_HPP__ */

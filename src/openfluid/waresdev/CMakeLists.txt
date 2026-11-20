@@ -24,7 +24,8 @@ SET(OPENFLUID_WARESDEV_HPP WareSrcHelpers.hpp WareSrcOpsListener.hpp
                            SimulatorSignatureXMLReader.hpp
                            GhostsHelpers.hpp
                            WareSetManager.hpp
-                           FragmentStatusManager.hpp
+                           DefaultWareSrcOpsListener.hpp
+                           FragmentStatusManager.hpp FragmentStatusListener.hpp DefaultFragmentStatusListener.hpp
                            )
 
 

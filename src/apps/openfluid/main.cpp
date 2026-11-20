@@ -58,7 +58,6 @@
 #include "DataTasks.hpp"
 #include "WareTasks.hpp"
 #include "WorkspaceTasks.hpp"
-#include "FragmentTasks.hpp"
 
 
 // =====================================================================
@@ -191,10 +190,11 @@ int main(int argc, char **argv)
   auto StatusFragmentsCmd = openfluid::utils::CommandLineCommand("status-fragments","Display status of fragments "
                                                                                     "for a workspace");
   StatusFragmentsCmd.addOptions({{"ware-id","","Ware ID (* for all)", true},
+                                 {"ware-type","","type of ware (simulators|observers|builderexts)", true},
                                  {"workspace","w","Workspace path",true},
                                  {"fragment-id","","Fragment ID (* for all)",true},
                                  {"target","t","Fragment target version (branch, commit hash, tag)", true},
-                                 {"format","","Output format (full|simple)", true},
+                                 {"verbose","v","enable verbose mode"},
                                 });
   Parser.addCommand(StatusFragmentsCmd, &WareSection);  
 
@@ -427,10 +427,6 @@ int main(int argc, char **argv)
   {
     return ReportTasks(Parser).process();
   }
-  else if (ActiveCmdStr == "status-fragments")
-  {
-    return FragmentTasks(Parser).process();
-  }
   else if (ActiveCmdStr == "create-ware" ||
            ActiveCmdStr == "import-ware" ||
            ActiveCmdStr == "setup-wareset" ||
@@ -441,7 +437,8 @@ int main(int argc, char **argv)
            ActiveCmdStr == "build" ||
            ActiveCmdStr == "purge"  ||
            ActiveCmdStr == "info2build" ||
-           ActiveCmdStr == "migrate-ghostsim")  
+           ActiveCmdStr == "migrate-ghostsim" ||
+           ActiveCmdStr == "status-fragments")  
   {
     return WareTasks(Parser).process();
   }

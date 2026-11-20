@@ -50,6 +50,7 @@
 #include <openfluid/utils/Process.hpp>
 #include <openfluid/utils/GitProxy.hpp>
 #include <openfluid/waresdev/FragmentStatusManager.hpp>
+#include <openfluid/waresdev/DefaultFragmentStatusListener.hpp>
 #include <openfluid/base/WorkspaceManager.hpp>
 #include <openfluid/config.hpp>
 
@@ -61,6 +62,17 @@
 
 
 openfluid::utils::GitProxy Git;
+
+
+// =====================================================================
+// =====================================================================
+
+
+openfluid::tools::Path getFragmentRelativePath(const std::string& FragmentID)
+{
+  return openfluid::tools::Path({openfluid::config::WARESDEV_SRC_DIR, openfluid::config::WARESDEV_FRAGMENTS_DIR, 
+                                 FragmentID});
+}
 
 
 // =====================================================================
@@ -88,10 +100,12 @@ int gitConfig(const openfluid::tools::Path& WorkDir)
 // =====================================================================
 
 
-int gitAddSubmodule(const openfluid::tools::Path& WorkDir, const openfluid::tools::Path& FragmentPath)
+int gitAddSubmodule(const openfluid::tools::Path& WorkDir, const openfluid::tools::Path& FragmentPath,
+                    const std::string& FragmentID)
 {
+  openfluid::tools::Path RelativeFragmentPath = getFragmentRelativePath(FragmentID);
   return Git.launchLocalCommand(WorkDir.toGeneric(), {"-c", "protocol.file.allow=always",
-                                   "submodule", "add", FragmentPath.toGeneric()});
+                                   "submodule", "add", FragmentPath.toGeneric(), RelativeFragmentPath.toGeneric()});
 }
 
 
@@ -159,31 +173,48 @@ BOOST_AUTO_TEST_CASE(check_fragment)
   BOOST_REQUIRE_EQUAL(gitCommit(FragmentPath, "Add of file a"), 0);
 
   // Add submodule
-  BOOST_REQUIRE_EQUAL(gitAddSubmodule(RepoPath, FragmentPath), 0);
+  BOOST_REQUIRE_EQUAL(gitAddSubmodule(RepoPath, FragmentPath, FragmentID), 0);
   std::cout << "Added submodule " << FragmentPath.toGeneric() << std::endl;
 
   BOOST_REQUIRE_EQUAL(gitCommit(RepoPath, "Add of fragment"), 0);
   std::cout << "Commit submodule " << FragmentPath.toGeneric() << std::endl;
 
-  openfluid::waresdev::FragmentStatusManager StatusManager(WaresDevPath, SimID, FragmentID);
-  BOOST_REQUIRE(StatusManager.statusByFragment(RepoPath, FragmentPath)); // Fragment is aligned
+  openfluid::waresdev::FragmentStatusManager StatusManager(WorkspacePath, SimID, FragmentID, 
+                                                           openfluid::ware::WareType::SIMULATOR,
+                                              std::make_unique<openfluid::waresdev::DefaultFragmentStatusListener>());
+  openfluid::waresdev::FragmentStatusManager::FragmentStatus Status = StatusManager.statusByFragment(RepoPath, 
+                                                                                                     FragmentPath);
+  // Fragment is aligned
+  BOOST_REQUIRE(Status.Alignment == openfluid::waresdev::FragmentStatusManager::FragmentAlignment::ALIGNED);
+  BOOST_REQUIRE_EQUAL(Status.AheadCount, 0);
+  BOOST_REQUIRE_EQUAL(Status.BehindCount, 0);
 
   // Update fragment
   BOOST_REQUIRE_EQUAL(gitAddFile(FragmentPath, "b.txt"), 0);
   BOOST_REQUIRE_EQUAL(gitCommit(FragmentPath, "Add of file b"), 0);
-  BOOST_REQUIRE(!StatusManager.statusByFragment(RepoPath, FragmentPath)); // Fragment is not aligned
+  Status = StatusManager.statusByFragment(RepoPath, FragmentPath);
+  // Fragment is not aligned
+  BOOST_REQUIRE(Status.Alignment != openfluid::waresdev::FragmentStatusManager::FragmentAlignment::ALIGNED);
+  BOOST_REQUIRE_EQUAL(Status.AheadCount, 1);
+  BOOST_REQUIRE_EQUAL(Status.BehindCount, 0);
 
   // Clear fragment folder inside repo path
-  auto FragmentRelativePath = RepoPath.fromThis(FragmentID);
-  FragmentRelativePath.removeDirectory();
-  FragmentRelativePath.makeDirectory();
+  auto FragmentLocalPath = RepoPath.fromThis(getFragmentRelativePath(FragmentID).toGeneric());
+  FragmentLocalPath.removeDirectory();
+  FragmentLocalPath.makeDirectory();
   // Redirect the submodule's git to the externalized fragment repo
   {
-    std::ofstream GitFile(FragmentRelativePath.fromThis(".git").toGeneric());
+    std::ofstream GitFile(FragmentLocalPath.fromThis(".git").toGeneric());
     GitFile << "gitdir: " << FragmentPath.fromThis(".git").toGeneric() << "\n";
   }
 
   BOOST_REQUIRE_EQUAL(gitAddFile(RepoPath, FragmentID), 0);
   BOOST_REQUIRE_EQUAL(gitCommit(RepoPath, "Update of fragment"), 0);
-  BOOST_REQUIRE(StatusManager.statusByFragment(RepoPath, FragmentRelativePath)); // Fragment is aligned again
+  Status = StatusManager.statusByFragment(RepoPath, FragmentLocalPath);
+  // Fragment is aligned again
+  BOOST_REQUIRE(Status.Alignment == openfluid::waresdev::FragmentStatusManager::FragmentAlignment::ALIGNED);
+  BOOST_REQUIRE_EQUAL(Status.AheadCount, 0);
+  BOOST_REQUIRE_EQUAL(Status.BehindCount, 0);
+
+  BOOST_REQUIRE_NO_THROW(StatusManager.processStatus());
 }

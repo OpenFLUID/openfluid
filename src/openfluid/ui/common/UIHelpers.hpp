@@ -68,7 +68,11 @@
 #define OF_LIGHT_MODE \
   QGuiApplication::styleHints()->setColorScheme(Qt::ColorScheme::Light);
 
+#else
+#define OF_LIGHT_MODE
+
 #endif
+
 
 #include <openfluid/tools/FilesystemPath.hpp>
 #include <openfluid/base/InternalLogger.hpp>

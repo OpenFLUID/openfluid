@@ -71,6 +71,8 @@ class WareTasks : public TasksBase
 
     int processPurge() const;
 
+    int processFragmentStatus() const;
+
 
   public:
 

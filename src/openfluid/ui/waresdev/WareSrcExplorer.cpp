@@ -47,10 +47,12 @@
 #include <QClipboard>
 #include <QFileDialog>
 #include <QInputDialog>
+#include <QCompleter>
+#include <QVBoxLayout>
+#include <QComboBox>
 
 
 #include <openfluid/base/Environment.hpp>
-#include <openfluid/base/WorkspaceManager.hpp>
 #include <openfluid/base/PreferencesManager.hpp>
 #include <openfluid/tools/Filesystem.hpp>
 #include <openfluid/tools/FilesystemPath.hpp>
@@ -59,6 +61,7 @@
 #include <openfluid/ui/waresdev/WareSrcExplorerModel.hpp>
 #include <openfluid/ui/waresdev/WareExplorerDialog.hpp>
 #include <openfluid/ui/waresdev/WareGitDialog.hpp>
+#include <openfluid/ui/waresdev/EditableComboDialog.hpp>
 #include <openfluid/ui/common/DefaultAction.hpp>
 #include <openfluid/ui/common/UIHelpers.hpp>
 #include <openfluid/ui/waresdev/FragmentCreationDialog.hpp>
@@ -131,35 +134,22 @@ void WareSrcExplorer::onCustomContextMenuRequested(const QPoint& Point)
 
   Menu.addAction(tr("New file"), this, SLOT(onNewFileAsked()));
   Menu.addAction(tr("New folder"), this, SLOT(onNewFolderAsked()));
-  QMenu FragmentMenu;
-  bool IsRemoveFragment = false;
-  if (currentIndex().isValid() && mp_Model->isFragment(currentIndex()))
-  {
-    Menu.addAction(tr("Remove this fragment"), this, SLOT(onFragmentRemovalAsked()));
-    IsRemoveFragment = true;
-  }
-  else
-  {
-    FragmentMenu.setTitle(tr("Add fragment"));
-    FragmentMenu.addAction(tr("New..."), this, SLOT(onNewFragmentAsked()));
-    FragmentMenu.addAction(tr("From remote repository..."), this, SLOT(onRemoteFragmentAsked()));
-    Menu.addMenu(&FragmentMenu);
-  }
-
   Menu.addSeparator();
+
+  bool IsFragment = currentIndex().isValid() && mp_Model->isFragment(currentIndex());
+  auto WareInfo = openfluid::waresdev::WareSrcEnquirer::getWareInfoFromPath(getCurrentPath().toStdString());
 
   if (IsValid)
   {
     if (IsDir)
     {
-      if (getCurrentPath().toStdString() == 
-          openfluid::waresdev::WareSrcEnquirer::getWareInfoFromPath(getCurrentPath().toStdString()).AbsoluteWarePath) 
+      if (getCurrentPath().toStdString() == WareInfo.AbsoluteWarePath) 
       {
         Menu.addAction(tr("Duplicate ware"), this, SIGNAL(duplicateWareAsked()));
         Menu.addAction(tr("Delete ware"), this, SIGNAL(deleteWareAsked()));
         
       }
-      else if (!IsRemoveFragment)  // "delete folder" is hidden when "remove this fragment" already there
+      else if (!IsFragment)  // "delete folder" is hidden when "remove this fragment" already there
       {
         Menu.addAction(tr("Delete folder"), this, SLOT(onDeleteFolderAsked()));
       }
@@ -169,6 +159,31 @@ void WareSrcExplorer::onCustomContextMenuRequested(const QPoint& Point)
       Menu.addAction(tr("Delete file"), this, SLOT(onDeleteFileAsked()));
     }
   }
+
+  Menu.addSeparator();
+
+  QMenu FragmentMenu;
+  FragmentMenu.setTitle(tr("Fragment"));
+  
+  if (IsFragment)
+  {
+    FragmentMenu.addAction(tr("Status"), this, SLOT(onFragmentStatusAsked()));
+    FragmentMenu.addAction(tr("Remove this fragment"), this, SLOT(onFragmentRemovalAsked()));
+  }
+  else
+  {
+    QMenu* AddFragmentMenu = FragmentMenu.addMenu(tr("Add fragment"));
+    AddFragmentMenu->addAction(tr("New..."), this, SLOT(onNewFragmentAsked()));
+    AddFragmentMenu->addAction(tr("From remote repository..."), this, SLOT(onRemoteFragmentAsked()));
+    QDir FragmentsDir(QString::fromStdString(openfluid::tools::FilesystemPath({WareInfo.AbsoluteWarePath, 
+    openfluid::config::WARESDEV_SRC_DIR, openfluid::config::WARESDEV_FRAGMENTS_DIR}).toGeneric()));
+    if (FragmentsDir.exists() && !FragmentsDir.isEmpty())
+    {
+      FragmentMenu.addAction(tr("Status of all fragments"), this, SLOT(onAllFragmentStatusAsked()));
+    }
+  }
+
+  Menu.addMenu(&FragmentMenu);
 
   Menu.addSeparator();
 
@@ -660,6 +675,114 @@ void WareSrcExplorer::onFragmentRemovalAsked()
   {
     FragmentsDir.removeRecursively();
   }
+}
+
+
+// =====================================================================
+// =====================================================================
+
+
+void WareSrcExplorer::startFragmentStatus(QString FragmentID, bool UniqueFragment)
+{
+  openfluid::ui::waresdev::WaresSrcIOProgressDialog ProgressDialog(tr("Fragment status"), true, this);
+
+  try
+  {
+    GitUIProxy Git;
+    std::vector<std::string> BranchArgs;
+    QString CurrentPath;
+    if (UniqueFragment)
+    {
+      CurrentPath = getCurrentPath();
+      BranchArgs = {"for-each-ref", "--format='%(refname:short)'",
+                    "refs/heads", "refs/remotes", "refs/tags"};
+    }
+    else
+    {
+      CurrentPath = getWarePath();
+      BranchArgs = {"submodule", "foreach", "--quiet",
+                    Git.getExecutablePath() + " for-each-ref --format='%(refname:short)'"
+                    " refs/heads refs/remotes refs/tags"};
+    }
+
+    std::string CurrentPathStr = CurrentPath.toStdString();
+    auto Branches = Git.getProcessOutput(CurrentPathStr, BranchArgs, 
+                                          "Git get all branches in path: " + CurrentPathStr);
+    
+    QStringList References;
+    for (const auto& Branch : Branches)
+    {
+      References << QString::fromStdString(Branch);
+    }
+    References.removeDuplicates();
+    EditableComboDialog GitRefDialog(this, tr("Select Git reference"),
+                                     tr("Select a branch, a tag or a commit:"), References);
+
+    if (GitRefDialog.exec() != QDialog::Accepted)
+    {
+      return;
+    }
+
+    QString selectedReference = GitRefDialog.selectedText();
+    FragmentStatusWorker* FSWorker = new FragmentStatusWorker(CurrentPath, FragmentID, selectedReference, true, 
+                                                              UniqueFragment);
+
+    QThread* Thread = new QThread();
+
+    FSWorker->moveToThread(Thread);
+
+    connect(Thread, &QThread::started, FSWorker, &FragmentStatusWorker::run);
+    connect(Thread, &QThread::finished, Thread, &QObject::deleteLater);
+    connect(FSWorker, &FragmentStatusWorker::finished, FSWorker, &QObject::deleteLater);
+    connect(FSWorker, &FragmentStatusWorker::finished, Thread, &QThread::quit);
+
+    connect(FSWorker, &FragmentStatusWorker::finished, 
+            &ProgressDialog, &openfluid::ui::waresdev::WaresSrcIOProgressDialog::finish);
+    connect(FSWorker, &FragmentStatusWorker::info, 
+            &ProgressDialog, &openfluid::ui::waresdev::WaresSrcIOProgressDialog::writeInfo);
+
+    Thread->start();
+  }
+  catch (const openfluid::base::FrameworkException& E)
+  {
+    ProgressDialog.finish(false, QString::fromStdString(E.what()));
+  }
+  catch (const openfluid::utils::GitOperationException& E)
+  {
+    ProgressDialog.finish(false, QString::fromStdString(E.what()));
+  }
+
+  ProgressDialog.exec();
+}
+
+
+// =====================================================================
+// =====================================================================
+
+
+void WareSrcExplorer::onFragmentStatusAsked()
+{
+  if (!currentIndex().isValid())
+  {
+    return;
+  }
+
+  startFragmentStatus(QDir(getCurrentPath()).dirName(), true);
+}
+
+
+// =====================================================================
+// =====================================================================
+
+
+void WareSrcExplorer::onAllFragmentStatusAsked()
+{
+  if (!currentIndex().isValid())
+  {
+    return;
+  }
+
+  startFragmentStatus(QString::fromStdString(openfluid::config::CHAR_JOKER), false);
 }
 
 

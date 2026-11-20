@@ -58,6 +58,8 @@
 #include <openfluid/waresdev/WareSrcChecker.hpp>
 #include <openfluid/waresdev/WareSrcDocalyzer.hpp>
 #include <openfluid/waresdev/WareSrcHelpers.hpp>
+#include <openfluid/waresdev/FragmentStatusManager.hpp>
+#include <openfluid/waresdev/DefaultFragmentStatusListener.hpp>
 #include <openfluid/utils/Process.hpp>
 #include <openfluid/utils/CMakeProxy.hpp>
 #include <openfluid/utils/GitProxy.hpp>
@@ -1040,6 +1042,99 @@ int WareTasks::processPurge() const
 // =====================================================================
 
 
+int WareTasks::processFragmentStatus() const
+{
+  if (!m_Cmd.isOptionActive("ware-id"))
+  {
+    return error("missing ware ID");
+  }
+
+  const auto WareID = m_Cmd.getOptionValue("ware-id");
+
+  if (WareID != openfluid::config::CHAR_JOKER && !openfluid::tools::isValidWareID(WareID))
+  {
+    return error("invalid ware ID");
+  }
+
+  if (!m_Cmd.isOptionActive("fragment-id"))
+  {
+    return error("missing fragment ID");
+  }
+
+  if (!m_Cmd.isOptionActive("workspace"))
+  {
+    return error("missing workspace path");
+  }
+
+  openfluid::ware::WareType WareType = openfluid::ware::WareType::UNDEFINED;
+  if (m_Cmd.isOptionActive("ware-type"))
+  {
+    const auto WareTypeValue = m_Cmd.getOptionValue("ware-type");
+    if (WareTypeValue == "simulators")
+    {
+      WareType = openfluid::ware::WareType::SIMULATOR;
+    }
+    else if (WareTypeValue == "observers")
+    {
+      WareType = openfluid::ware::WareType::OBSERVER;
+    }
+    else if (WareTypeValue == "builderexts")
+    {
+      WareType = openfluid::ware::WareType::BUILDEREXT;
+    }
+    else
+    {
+      return error("ware type is invalid");
+    }
+  }
+
+  std::string Target = "";
+  if (m_Cmd.isOptionActive("target"))
+  {
+    Target = m_Cmd.getOptionValue("target");
+  }
+  
+  const auto FragmentID = m_Cmd.getOptionValue("fragment-id");
+  const auto WorkspacePathStr = m_Cmd.getOptionValue("workspace");
+
+  openfluid::tools::Path WorkspacePath(WorkspacePathStr);
+  if (!WorkspacePath.exists())
+  {
+    return error("workspace folder does not exists or is not accessible");
+  }
+
+  const auto WaresdevPath = WorkspacePath.fromThis(openfluid::config::WARESDEV_PATH);
+  if (!WaresdevPath.exists())
+  {
+    return error(openfluid::config::WARESDEV_PATH + " folder does not exists or is not accessible in workspace: " + 
+                                                    WorkspacePathStr);
+  }
+
+  try
+  {
+    bool Verbose = m_Cmd.isOptionActive("verbose");
+    auto Listener = std::make_unique<openfluid::waresdev::DefaultFragmentStatusListener>();
+    Listener->setVerbose(Verbose);
+    openfluid::waresdev::FragmentStatusManager StatusManager(WorkspacePath, WareID, FragmentID, WareType, 
+                                                             std::move(Listener),
+                                                             Target);
+    StatusManager.processStatus();
+
+    return 0;
+  }
+  catch(const openfluid::base::FrameworkException& E)
+  {
+    return error(E.what());
+  }
+
+  return error();
+}
+
+
+// =====================================================================
+// =====================================================================
+
+
 int WareTasks::process() const
 {
   if (m_Cmd.getName() == "create-ware")
@@ -1098,6 +1193,10 @@ int WareTasks::process() const
       return 0;
     }
     return error();
+  }
+  else if (m_Cmd.getName() == "status-fragments")
+  {
+    return processFragmentStatus();
   }
   
   return unknownCommand();

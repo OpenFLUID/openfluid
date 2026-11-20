@@ -71,9 +71,10 @@ BOOST_AUTO_TEST_CASE(check_ops)
   openfluid::utils::GitProxy Git;
   BOOST_REQUIRE(!Git.isPathGitRepo(RepoPath.toGeneric()));
 
+  std::string DefaultBranch = "main";
   openfluid::utils::Process::Command Cmd{
     .Program = Git.getExecutablePath(),
-    .Args = {"init"},
+    .Args = {"init", "-b", DefaultBranch},
     .WorkDir = RepoPath.toGeneric()
   };
   openfluid::utils::Process P(Cmd);
@@ -84,7 +85,7 @@ BOOST_AUTO_TEST_CASE(check_ops)
 
   if (Git.canGetBranch())
   {
-    BOOST_REQUIRE_EQUAL(Git.getCurrentPosition(RepoPath.toGeneric()), "master");
+    BOOST_REQUIRE_EQUAL(Git.getCurrentPosition(RepoPath.toGeneric()), DefaultBranch);
   }
 
   // checkout operation

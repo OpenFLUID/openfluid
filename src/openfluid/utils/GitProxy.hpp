@@ -74,6 +74,12 @@ class OPENFLUID_API GitProxy : public ProgramProxy<GitProxy>
 
     static bool isAvailable();
 
+    static std::string getProcessOutputStr(const std::string& WorkDir, const std::vector<std::string>& Args, 
+                                           const std::string& Context, bool OnlyFirstLine = true);
+
+    static std::vector<std::string> getProcessOutput(const std::string& WorkDir, const std::vector<std::string>& Args, 
+                                                     const std::string& Context);
+
     static int launchLocalCommand(const std::string& WorkDir, const std::vector<std::string>& Args);
 
     static bool isPathGitRepo(const std::string& Path);
@@ -88,13 +94,17 @@ class OPENFLUID_API GitProxy : public ProgramProxy<GitProxy>
 
     int fetch(const std::string& Path);
 
-    static const std::string getCurrentPosition(const std::string& Path, GIT_POSITION Mode=GIT_POSITION::BRANCH);
+    static const std::string getCurrentPosition(const std::string& Path, GIT_POSITION Mode=GIT_POSITION::BRANCH, 
+                                                bool ShortHash=false);
 
-    static const std::string getTargetPosition(const std::string& Path, const std::string& Target);
+    static const std::string getTargetPosition(const std::string& Path, const std::string& Target, 
+                                               bool ShortHash=false);
 
-    static const std::string getPinnedFragmentPosition(const std::string& WarePath, const std::string& FragmentPath);
+    static const std::string getPinnedFragmentPosition(const std::string& WarePath, const std::string& FragmentPath,
+                                                       bool ShortHash=false);
 
-    static const std::string status(const std::string& Path);
+    // This method also exists in GitUIProxy class
+    static const std::string status(const std::string& Path, const std::vector<std::string>& OptionalArgs = {});
 
     static int setRemote(const std::string RepoPath, const std::string RemoteUrl);
 

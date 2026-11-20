@@ -26,43 +26,49 @@
   license, and requires a written agreement between You and INRA.
   Licensees for Other Usage of OpenFLUID may use this file in accordance
   with the terms contained in the written agreement between You and INRA.
-  
-*/
 
+ */
 
 /**
-  @file FragmentTasks.hpp
+ @file EditableComboDialog.hpp
+ @brief A generic dialog to pick an item from a filterable list or type a custom value.
 
-  @author Dorian GERARDIN <dorian.gerardin@inrae.fr>
-*/
-
-
-#include "TasksBase.hpp"
+ @author Dorian GERARDIN <dorian.gerardin@inrae.fr>
+ */
 
 
-#ifndef __OPENFLUID_CMDLINEAPP_FRAGMENTTASKS_HPP__
-#define __OPENFLUID_CMDLINEAPP_FRAGMENTTASKS_HPP__
+#ifndef __OPENFLUID_UIWARESDEV_EDITABLECOMBODIALOG_HPP__
+#define __OPENFLUID_UIWARESDEV_EDITABLECOMBODIALOG_HPP__
 
 
-class FragmentTasks : public TasksBase
+#include <QDialog>
+#include <QComboBox>
+
+#include <openfluid/dllexport.hpp>
+
+
+namespace openfluid { namespace ui { namespace waresdev {
+
+
+class OPENFLUID_API EditableComboDialog: public QDialog
 {
+  Q_OBJECT
+
   private:
 
-    int processStatus() const;
-
+    QComboBox* m_Combo;
 
   public:
 
-    FragmentTasks() = delete;
+    explicit EditableComboDialog(QWidget* Parent, const QString& Title, const QString& Label, 
+                                 const QStringList& Items);
 
-    FragmentTasks(const openfluid::utils::CommandLineParser& Parser) : TasksBase(Parser)
-    { }
+    QString selectedText() const;
 
-    virtual ~FragmentTasks()
-    { }
-
-    int process() const;
 };
 
 
-#endif /* __OPENFLUID_CMDLINEAPP_FRAGMENTTASKS_HPP__ */
+} } } // namespaces
+
+
+#endif /* __OPENFLUID_UIWARESDEV_EDITABLECOMBODIALOG_HPP__ */

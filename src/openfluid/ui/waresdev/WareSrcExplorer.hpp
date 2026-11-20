@@ -43,11 +43,77 @@
 
 #include <QTreeView>
 #include <QContextMenuEvent>
+#include <QThread>
+
+#include <openfluid/base/WorkspaceManager.hpp>
+#include <openfluid/waresdev/FragmentStatusManager.hpp>
+#include <openfluid/waresdev/WareSrcEnquirer.hpp>
+#include <openfluid/ui/waresdev/FragmentStatusUIListener.hpp>
 
 #include <openfluid/dllexport.hpp>
 
 
 namespace openfluid { namespace ui { namespace waresdev {
+
+
+class FragmentStatusWorker : public QObject
+{
+  Q_OBJECT
+
+  private:
+
+    QString m_CurrentPath;
+
+    QString m_FragmentID;
+
+    QString m_Target;
+
+    bool m_Verbose;
+
+    bool m_UniqueFragment;
+
+  signals:
+
+    void finished(bool Ok, const QString& Message);
+
+    void info(const QString& Message);
+
+  public slots :
+    
+    void run()
+    {
+      try
+      {
+        auto Listener = std::make_unique<FragmentStatusUIListener>(m_UniqueFragment);
+        Listener->setVerbose(m_Verbose);
+
+        connect(Listener.get(), &FragmentStatusUIListener::info, this, &FragmentStatusWorker::info);
+        connect(Listener.get(), &FragmentStatusUIListener::finished, this, &FragmentStatusWorker::finished);
+
+        auto WorkspacePath = openfluid::tools::Path(openfluid::base::WorkspaceManager::instance()->getWorkspacePath());
+        auto WareInfo = openfluid::waresdev::WareSrcEnquirer::getWareInfoFromPath(m_CurrentPath.toStdString());
+        std::string WareID = WareInfo.WareDirName;
+        openfluid::ware::WareType WareType = WareInfo.WareType;
+
+        openfluid::waresdev::FragmentStatusManager StatusManager(WorkspacePath, WareID, m_FragmentID.toStdString(), 
+                                                                 WareType, std::move(Listener), m_Target.toStdString());
+        StatusManager.processStatus();
+      }
+      catch (const openfluid::base::FrameworkException& E)
+      {
+        emit finished(false, E.what());
+      }
+    }
+
+  public:
+
+    explicit FragmentStatusWorker(const QString& Path, const QString& FragmentID, const QString& Target,
+                                  bool Verbose=true, bool UniqueFragment=false): 
+      m_CurrentPath(Path), m_FragmentID(FragmentID), m_Target(Target), 
+      m_Verbose(Verbose), m_UniqueFragment(UniqueFragment)
+    { }
+
+};
 
 
 class WareSrcExplorerModel;
@@ -92,6 +158,10 @@ class OPENFLUID_API WareSrcExplorer: public QTreeView
 
     void onFragmentRemovalAsked();
 
+    void onFragmentStatusAsked();
+
+    void onAllFragmentStatusAsked();
+
     void onDeleteFolderAsked();
 
     void onDeleteFileAsked();
@@ -110,6 +180,8 @@ class OPENFLUID_API WareSrcExplorer: public QTreeView
     QString m_TopDirectoryPath;
 
     QString getCurrentDir();
+
+    void startFragmentStatus(QString FragmentID, bool UniqueFragment);
 
 
   signals:

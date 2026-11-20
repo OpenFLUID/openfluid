@@ -45,12 +45,12 @@
 #include <iomanip>
 
 #include <openfluid/waresdev/WareSrcDocalyzerListener.hpp>
+#include <openfluid/waresdev/DefaultWareSrcOpsListener.hpp>
 #include <openfluid/tools/Console.hpp>
 
-#include "DefaultWareSrcOpsListener.hpp"
 
-
-class DefaultDocalyzeListener : public openfluid::waresdev::WareSrcDocalyzerListener, public DefaultWareSrcOpsListener
+class DefaultDocalyzeListener : public openfluid::waresdev::WareSrcDocalyzerListener, 
+                                public openfluid::waresdev::DefaultWareSrcOpsListener
 {
 
   public:

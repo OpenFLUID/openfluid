@@ -54,6 +54,8 @@ WaresSrcIOProgressDialog::WaresSrcIOProgressDialog(const QString& Description, b
 
   ui->buttonBox->setEnabled(false);
 
+  ui->textEdit->setReadOnly(true);
+
   if (IsMaxUndefined)
   {
     ui->progressBar->setMaximum(0);

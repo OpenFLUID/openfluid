@@ -14,6 +14,7 @@ SET(OPENFLUID_UI_WARESDEV_CPP WareSrcUIContainer.cpp
                               WaresSrcExportDialog.cpp WaresSrcImportDialog.cpp FragmentsSrcImportDialog.cpp FragmentCreationDialog.cpp WaresSrcIOProgressDialog.cpp
                               WareSrcActionsCollection.cpp
                               WareGitDialog.cpp WareFileEditor.cpp WaresImportFilterWidget.cpp
+                              EditableComboDialog.cpp
                               WaresDevPackage.cpp 
                               AbstractSrcImportDialog.cpp GitImportWorker.cpp WaresImportWorker.cpp FragmentsImportWorker.cpp
                               WorkspaceDevDashboardWorker.cpp
@@ -42,6 +43,7 @@ SET(OPENFLUID_UI_WARESDEV_HPP WareSrcUIContainer.hpp
                               WaresSrcExportDialog.hpp WaresSrcImportDialog.hpp FragmentsSrcImportDialog.hpp FragmentCreationDialog.hpp WaresSrcIOProgressDialog.hpp
                               WareSrcActionsCollection.hpp
                               WareGitDialog.hpp WareFileEditor.hpp WaresImportFilterWidget.hpp
+                              EditableComboDialog.hpp
                               WaresDevPackage.hpp 
                               AbstractSrcImportDialog.hpp GitImportWorker.hpp WaresImportWorker.hpp FragmentsImportWorker.hpp
                               WorkspaceDevDashboardTypes.hpp WorkspaceDevDashboardWorker.hpp 
@@ -53,7 +55,8 @@ SET(OPENFLUID_UI_WARESDEV_HPP WareSrcUIContainer.hpp
                               WareMigrationListener.hpp
                               MigrationSetupDialog.hpp
                               WareStatusDashboardWidget.hpp
-                              WareStatusItemWidget.hpp)
+                              WareStatusItemWidget.hpp
+                              FragmentStatusUIListener.hpp)
 
 IF (QT_VERSION_MAJOR LESS 6)
   QT5_WRAP_UI(OPENFLUID_UI_WARESDEV_UI WareSrcWidget.ui WareExplorerDialog.ui WareBuildOptionsWidget.ui WareBuildOptionsDialog.ui
