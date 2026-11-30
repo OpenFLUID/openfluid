@@ -2,9 +2,11 @@
 
 OFBUILD_ADD_OBSERVER(export.vars.files.csv)
 OFBUILD_ADD_OBSERVER(export.vars.files.csv-multicols)
-OFBUILD_ADD_OBSERVER(export.vars.files.kml-anim)
-OFBUILD_ADD_OBSERVER(export.vars.files.kml-plot)
-OFBUILD_ADD_OBSERVER(export.vars.files.geovector)
+IF(OFBUILD_ENABLE_GEO_COMPONENTS)
+  OFBUILD_ADD_OBSERVER(export.vars.files.kml-anim)
+  OFBUILD_ADD_OBSERVER(export.vars.files.kml-plot)
+  OFBUILD_ADD_OBSERVER(export.vars.files.geovector)
+ENDIF()
 OFBUILD_ADD_OBSERVER(export.vars.plot.gnuplot)
 OFBUILD_ADD_OBSERVER(export.spatial-graph.files.dot)
 

@@ -1,7 +1,8 @@
 
-
-OFBUILD_ADD_BUILDEREXT(view.spatial-graph.graphviz)
-OFBUILD_ADD_BUILDEREXT(import.spatial-graph.ogr-gdal)
+IF(OFBUILD_ENABLE_GEO_COMPONENTS)
+  OFBUILD_ADD_BUILDEREXT(view.spatial-graph.graphviz)
+  OFBUILD_ADD_BUILDEREXT(import.spatial-graph.ogr-gdal)
+ENDIF()
 
 INSTALL(DIRECTORY "${OFBUILD_DIST_BUILDEREXTS_DIR}/"
         DESTINATION "${OPENFLUID_BUILDEREXTS_INSTALL_PATH}")

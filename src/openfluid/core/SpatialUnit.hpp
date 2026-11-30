@@ -324,6 +324,7 @@ class OPENFLUID_API SpatialUnit
       m_PcsOrder = PcsOrder;
     }
 
+  #ifndef OPENFLUID_FOR_WASM
     OGRGeometry* geometry()
     {
       return m_Geometry;
@@ -339,6 +340,7 @@ class OPENFLUID_API SpatialUnit
     std::string exportGeometryToWkt() const;
 
     void deleteGeometry();
+#endif
 
 };
 

@@ -40,8 +40,11 @@
 #ifndef __OPENFLUID_MACHINE_SIMULATIONBLOB_HPP__
 #define __OPENFLUID_MACHINE_SIMULATIONBLOB_HPP__
 
+#ifndef  OPENFLUID_FOR_WASM
 
-#include <openfluid/core/Datastore.hpp>
+
+  #include <openfluid/core/Datastore.hpp>
+#endif
 #include <openfluid/base/SimulationStatus.hpp>
 #include <openfluid/core/SpatialGraph.hpp>
 #include <openfluid/fluidx/RunConfigurationDescriptor.hpp>
@@ -58,7 +61,9 @@ class OPENFLUID_API SimulationBlob
 
     openfluid::fluidx::RunConfigurationDescriptor m_RunDescriptor;
 
+#ifndef  OPENFLUID_FOR_WASM
     openfluid::core::Datastore m_Datastore;
+#endif
 
     openfluid::base::SimulationStatus m_Status;
 
@@ -99,6 +104,7 @@ class OPENFLUID_API SimulationBlob
       return m_Status;
     }
 
+#ifndef  OPENFLUID_FOR_WASM
     inline openfluid::core::Datastore& datastore()
     {
       return m_Datastore;
@@ -108,7 +114,7 @@ class OPENFLUID_API SimulationBlob
     {
       return m_Datastore;
     }
-
+#endif
 };
 
 

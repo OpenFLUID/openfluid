@@ -5,7 +5,6 @@ INCLUDE_DIRECTORIES(${GDAL_INCLUDE_DIR})
 SET(OPENFLUID_CORE_CPP Value.cpp UnstructuredValue.cpp
                        IntegerValue.cpp BooleanValue.cpp DoubleValue.cpp StringValue.cpp NullValue.cpp
                        VectorValue.cpp MatrixValue.cpp MapValue.cpp TreeValue.cpp
-                       GeoValue.cpp GeoRasterValue.cpp GeoVectorValue.cpp
                        Dimensions.cpp
                        DateTime.cpp
                        SpatialUnit.cpp UnitsCollection.cpp SpatialGraph.cpp
@@ -13,14 +12,17 @@ SET(OPENFLUID_CORE_CPP Value.cpp UnstructuredValue.cpp
                        Variables.cpp
                        Attributes.cpp
                        Event.cpp EventsCollection.cpp
-                       Datastore.cpp DatastoreItem.cpp
                        )
+
+IF(OFBUILD_ENABLE_GEO_COMPONENTS)
+  LIST(APPEND OPENFLUID_CORE_CPP GeoValue.cpp GeoRasterValue.cpp GeoVectorValue.cpp
+                                 Datastore.cpp DatastoreItem.cpp)
+ENDIF()
 
 SET(OPENFLUID_CORE_HPP Vector.hpp Matrix.hpp Tree.hpp
                        Value.hpp SimpleValue.hpp CompoundValue.hpp UnstructuredValue.hpp
                        IntegerValue.hpp BooleanValue.hpp DoubleValue.hpp StringValue.hpp NullValue.hpp 
                        VectorValue.hpp MatrixValue.hpp MapValue.hpp TreeValue.hpp
-                       GeoValue.hpp GeoRasterValue.hpp GeoVectorValue.hpp
                        IndexedValue.hpp
                        TypeDefs.hpp
                        Dimensions.hpp
@@ -30,8 +32,12 @@ SET(OPENFLUID_CORE_HPP Vector.hpp Matrix.hpp Tree.hpp
                        Variables.hpp
                        Attributes.hpp          
                        Event.hpp EventsCollection.hpp
-                       Datastore.hpp DatastoreItem.hpp
                        )
+
+IF(OFBUILD_ENABLE_GEO_COMPONENTS)
+  LIST(APPEND OPENFLUID_CORE_HPP GeoValue.hpp GeoRasterValue.hpp GeoVectorValue.hpp
+                                 Datastore.hpp DatastoreItem.hpp)
+ENDIF()
 
 ADD_LIBRARY(openfluid-core SHARED ${OPENFLUID_CORE_CPP} ${OPENFLUID_CORE_HPP})
 

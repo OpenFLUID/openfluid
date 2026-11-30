@@ -41,7 +41,6 @@
 #include <fstream>
 #include <sstream>
 #include <iterator>
-
 #if (Boost_VERSION_MINOR > 85) && defined(OPENFLUID_OS_WINDOWS)
 #include <winsock2.h> // FIXME check if useful or necessary, theorically useful to respect include order
 #endif
@@ -54,8 +53,10 @@
 #include <boost/process/v2/environment.hpp>
 #include <boost/process/v2/stdio.hpp>
 #include <boost/process/v2/start_dir.hpp>
-#else
+#else 
+#ifndef OPENFLUID_FOR_WASM // TODO better isolation for process-less OpenFLUID build
 #include <boost/process.hpp>
+#endif
 #endif
 
 #include <openfluid/tools/FilesystemPath.hpp>
@@ -250,7 +251,8 @@ bool Process::run()
     }
 
     m_ExitCode = Proc.exit_code();
-#else
+#else 
+#ifndef OPENFLUID_FOR_WASM
     boost::process::environment ProcessEnv;
     boost::process::ipstream StdOutStr;
     boost::process::ipstream StdErrStr;
@@ -344,6 +346,10 @@ bool Process::run()
 
     BPC.wait();
     m_ExitCode = BPC.exit_code();
+#else
+  throw openfluid::base::FrameworkException(OPENFLUID_CODE_LOCATION,
+                                              "Boost process not available in this build");
+#endif
 #endif
   }
   catch(const std::exception& E)
@@ -455,6 +461,7 @@ int Process::system(const Command& Cmd, const Environment& Env)
                                               "Process error: " + std::string(E.what()));
   }
 #else
+#ifndef OPENFLUID_FOR_WASM
   boost::process::environment ProcessEnv;
 
   // prepare environment
@@ -500,6 +507,10 @@ int Process::system(const Command& Cmd, const Environment& Env)
     throw openfluid::base::FrameworkException(OPENFLUID_CODE_LOCATION,
                                               "Process error: " + std::string(E.what()));
   }
+#else
+    throw openfluid::base::FrameworkException(OPENFLUID_CODE_LOCATION,
+                                              "Boost process not available in this build");
+#endif
 #endif
 }
 

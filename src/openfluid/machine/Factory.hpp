@@ -88,6 +88,7 @@ class OPENFLUID_API Factory
     static void buildDomainFromDescriptor(const openfluid::fluidx::SpatialDomainDescriptor& Descriptor,
                                           openfluid::core::SpatialGraph& SGraph);
 
+#ifndef  OPENFLUID_FOR_WASM
     /**
       Builds a datastore from a datastore descriptor
       @param[in] Descriptor the datastore descriptor
@@ -95,6 +96,7 @@ class OPENFLUID_API Factory
     */
     static void buildDatastoreFromDescriptor(const openfluid::fluidx::DatastoreDescriptor& Descriptor,
                                              openfluid::core::Datastore& Store);
+#endif
 
     /**
       Builds a coupled model instance from a model descriptor

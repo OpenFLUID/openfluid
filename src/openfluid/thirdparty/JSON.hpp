@@ -41,7 +41,7 @@
 #define __OPENFLUID_THIRDPARTY_JSON_HPP__
 
 
-#include <openfluid/thirdparty/nlohmannjson-3.10.2/nlohmann/json.hpp>
+#include <openfluid/thirdparty/nlohmannjson-3.12.0/nlohmann/json.hpp>
 
 
 namespace openfluid { namespace thirdparty {

@@ -20,6 +20,7 @@ PROJECT(OpenFLUID CXX)
 
 OPTION(OFBUILD_ENABLE_GUI "enable build of UI libs and apps" ON)
 OPTION(OFBUILD_ENABLE_GPL_COMPONENTS "enable build of GPL-licensed components: Pandoc" ON)
+OPTION(OFBUILD_ENABLE_GEO_COMPONENTS "enable build of geos/gdal components" ON)
 OPTION(OFBUILD_ENABLE_DOCS "enable build of documentation" ON)
 
 OPTION(OFBUILD_ENABLE_APP_CMD "enable build of command line program" ON)
@@ -40,6 +41,7 @@ OPTION(OFBUILD_TESTS_ALLOW_NETWORK_REQUESTS "allow network requests in tests" ON
 
 OPTION(OFPACK_FULL_DEPENDENCIES "enable installation of all dependencies for cpack" OFF)
 
+OPTION(OFBUILD_ENABLE_WASM "enable build for WebAssembly" OFF)
 
 ################## project configuration ##################
 
@@ -145,9 +147,11 @@ SET(Boost_USE_STATIC_RUNTIME OFF)
 
 # Detection of main dependencies
 FIND_PACKAGE(Boost 1.53 REQUIRED)
-FIND_PACKAGE(GDAL REQUIRED)
-OPENFLUID_CHECK_GDAL_VERSION()
-FIND_PACKAGE(CURL REQUIRED HTTP HTTPS)
+IF(NOT OFBUILD_ENABLE_WASM)
+  FIND_PACKAGE(GDAL REQUIRED)
+  OPENFLUID_CHECK_GDAL_VERSION()
+  FIND_PACKAGE(CURL REQUIRED HTTP HTTPS)
+ENDIF()
 IF(OFBUILD_ENABLE_GUI)
   FIND_PACKAGE(Qt6 COMPONENTS Core Widgets Svg QUIET)
   IF (NOT Qt6_FOUND)

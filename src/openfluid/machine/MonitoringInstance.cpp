@@ -106,7 +106,9 @@ void MonitoringInstance::initialize(openfluid::base::SimulationLogger* SimLogger
     CurrentObserver->Body->linkToSimulation(&(m_SimulationBlob.simulationStatus()));
     CurrentObserver->Body->linkToRunEnvironment(&openfluid::base::RunContextManager::instance()->getWaresEnvironment());
     CurrentObserver->Body->linkToSpatialGraph(&(m_SimulationBlob.spatialGraph()));
+#ifndef  OPENFLUID_FOR_WASM
     CurrentObserver->Body->linkToDatastore(&(m_SimulationBlob.datastore()));
+#endif
     CurrentObserver->Body->initializeWare(CurrentObserver->Container.signature()->ID);
     ++ObsIter;
   }

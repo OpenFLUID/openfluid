@@ -40,13 +40,17 @@
 
 #include <openfluid/base/RunContextManager.hpp>
 #include <openfluid/machine/Factory.hpp>
-#include <openfluid/core/Datastore.hpp>
-#include <openfluid/core/DatastoreItem.hpp>
+#ifndef  OPENFLUID_FOR_WASM
+  #include <openfluid/core/Datastore.hpp>
+  #include <openfluid/core/DatastoreItem.hpp>
+#endif
 #include <openfluid/core/SpatialGraph.hpp>
 #include <openfluid/fluidx/CoupledModelDescriptor.hpp>
 #include <openfluid/fluidx/SimulatorDescriptor.hpp>
-#include <openfluid/fluidx/DatastoreDescriptor.hpp>
-#include <openfluid/fluidx/DatastoreItemDescriptor.hpp>
+#ifndef  OPENFLUID_FOR_WASM
+  #include <openfluid/fluidx/DatastoreDescriptor.hpp>
+  #include <openfluid/fluidx/DatastoreItemDescriptor.hpp>
+#endif
 #include <openfluid/fluidx/RunConfigurationDescriptor.hpp>
 #include <openfluid/fluidx/SpatialDomainDescriptor.hpp>
 #include <openfluid/machine/ModelInstance.hpp>
@@ -173,6 +177,7 @@ void Factory::buildDomainFromDescriptor(const openfluid::fluidx::SpatialDomainDe
 // =====================================================================
 
 
+#ifndef  OPENFLUID_FOR_WASM
 void Factory::buildDatastoreFromDescriptor(const openfluid::fluidx::DatastoreDescriptor& Descriptor,
                                            openfluid::core::Datastore& Store)
 {
@@ -182,6 +187,7 @@ void Factory::buildDatastoreFromDescriptor(const openfluid::fluidx::DatastoreDes
                                                  Desc->getType(), Desc->getUnitsClass()));
   }
 }
+#endif
 
 
 // =====================================================================
@@ -322,8 +328,9 @@ void Factory::buildSimulationBlobFromDescriptors(const openfluid::fluidx::FluidX
                                                  SimulationBlob& SimBlob)
 {
   buildDomainFromDescriptor(FluidXDesc.spatialDomain(),SimBlob.spatialGraph());
-
+#ifndef  OPENFLUID_FOR_WASM 
   buildDatastoreFromDescriptor(FluidXDesc.datastore(),SimBlob.datastore());
+#endif
 
   SimBlob.simulationStatus() =
       openfluid::base::SimulationStatus(FluidXDesc.runConfiguration().getBeginDate(),

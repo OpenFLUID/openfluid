@@ -35,9 +35,12 @@
   @author Jean-Christophe Fabre <jean-christophe.fabre@inra.fr>
 */
 
+#ifndef OPENFLUID_FOR_WASM
 
-#include <ogr_geometry.h>
-#include <cpl_conv.h>
+
+  #include <ogr_geometry.h>
+  #include <cpl_conv.h>
+#endif
 
 #include <openfluid/core/SpatialUnit.hpp>
 
@@ -280,6 +283,7 @@ void SpatialUnit::streamContents(std::ostream& OStream)
 // =====================================================================
 
 
+#ifndef OPENFLUID_FOR_WASM
 bool SpatialUnit::importGeometryFromWkt(const std::string& WKT)
 {
   if (m_Geometry)
@@ -337,6 +341,6 @@ void SpatialUnit::deleteGeometry()
     m_Geometry = nullptr;
   }
 }
-
+#endif
 
 } } // namespaces

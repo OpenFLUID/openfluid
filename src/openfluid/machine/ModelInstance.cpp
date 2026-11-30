@@ -495,7 +495,9 @@ void ModelInstance::initialize(openfluid::base::SimulationLogger* SimLogger)
     CurrentItem->Body->linkToSimulation(&(m_SimulationBlob.simulationStatus()));
     CurrentItem->Body->linkToRunEnvironment(&openfluid::base::RunContextManager::instance()->getWaresEnvironment());
     CurrentItem->Body->linkToSpatialGraph(&(m_SimulationBlob.spatialGraph()));
+#ifndef  OPENFLUID_FOR_WASM
     CurrentItem->Body->linkToDatastore(&(m_SimulationBlob.datastore()));
+#endif
     CurrentItem->Body->initializeWare(CurrentItem->Container.signature()->ID,
                                       openfluid::base::RunContextManager::instance()->getWaresMaxNumThreads());
     SimSequence.push_back(CurrentItem->Container.signature()->ID);

@@ -22,8 +22,7 @@ ENDIF()
 FIND_PACKAGE(Boost REQUIRED ${BOOST_COMPONENTS})
 ADD_COMPILE_DEFINITIONS(Boost_VERSION_MINOR=${Boost_VERSION_MINOR})
 
-SET(OPENFLUID_UTILS_CPP GDALHelpers.cpp
-                        Process.cpp
+SET(OPENFLUID_UTILS_CPP Process.cpp
                         HTTPClient.cpp FluidHubAPIClient.cpp
                         ExternalProgram.cpp
                         CMakeProxy.cpp CTestProxy.cpp GitProxy.cpp GrassGISProxy.cpp
@@ -33,8 +32,11 @@ IF(OFBUILD_ENABLE_GPL_COMPONENTS)
   LIST(APPEND OPENFLUID_UTILS_CPP PandocProxy.cpp)
 ENDIF()
 
+IF(OFBUILD_ENABLE_GEO_COMPONENTS)
+  LIST(APPEND OPENFLUID_UTILS_CPP GDALHelpers.cpp)
+ENDIF()
+
 SET(OPENFLUID_UTILS_HPP Binding.hpp BindingAbstractOutErr.hpp BindingVerboseMachineListener.hpp
-                        GDALHelpers.hpp GDALCompatibility.hpp
                         KillableSingleton.hpp MeyerSingleton.hpp
                         CppLangHelpers.hpp
                         Process.hpp
@@ -47,6 +49,10 @@ SET(OPENFLUID_UTILS_HPP Binding.hpp BindingAbstractOutErr.hpp BindingVerboseMach
 
 IF(OFBUILD_ENABLE_GPL_COMPONENTS)
   LIST(APPEND OPENFLUID_UTILS_HPP PandocProxy.hpp)
+ENDIF()
+
+IF(OFBUILD_ENABLE_GEO_COMPONENTS)
+  LIST(APPEND OPENFLUID_UTILS_HPP GDALHelpers.hpp GDALCompatibility.hpp)
 ENDIF()
 
 ADD_LIBRARY(openfluid-utils SHARED ${OPENFLUID_UTILS_CPP} ${OPENFLUID_UTILS_HPP})
