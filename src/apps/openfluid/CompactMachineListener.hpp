@@ -229,7 +229,7 @@ class CompactMachineListener : public openfluid::machine::MachineListener
         openfluid::machine::MachineListener::onInitParams();
         openfluid::core::Duration_t OneTimeBar = std::floor( double(SimStatus->getSimulationDuration()) / 
                                                              double(m_ProgressBar.m_nBar) );
-        for (unsigned int k=1;k!=m_ProgressBar.m_nBar+1;++k) //TODO check if works with Windows OS
+        for (unsigned int k=1;k<=m_ProgressBar.m_nBar;k++) //TODO check if works with Windows OS
         {
           m_TimeBar.push_back(k*OneTimeBar);
         }
@@ -238,13 +238,13 @@ class CompactMachineListener : public openfluid::machine::MachineListener
         m_ProgressBar.init();
         m_Initiated = true;
       }
-      
+
       openfluid::core::TimeIndex_t CurrentIndex = SimStatus->getCurrentTimeIndex();
-      for (unsigned int k=m_ProgressBar.m_nBar;k!=0;--k)
+      for (unsigned int k=m_ProgressBar.m_nBar;k>0;k--)
       {
-        if (CurrentIndex >= m_TimeBar[k])
+        if (CurrentIndex >= m_TimeBar[k-1])
         {
-          m_ProgressBar.setCurrentPos(k);
+          m_ProgressBar.setCurrentPos(k-1);
           break;          
         }
       }
@@ -271,12 +271,22 @@ class CompactMachineListener : public openfluid::machine::MachineListener
     
     virtual void onRunStepDone(const openfluid::base::Listener::Status& Status)
     {
+      if (!m_Initiated)
+      {
+        throw openfluid::base::FrameworkException(OPENFLUID_CODE_LOCATION,
+                "Progress bar not initialized");
+      }
       m_ProgressBar.applyStepStatus(Status);
     }
 
 
     virtual void onAfterRunSteps()
     {
+      if (!m_Initiated)
+      {
+        throw openfluid::base::FrameworkException(OPENFLUID_CODE_LOCATION,
+                "Progress bar not initialized");
+      }
       m_ProgressBar.writeBar(std::cout, 1, true);
     }
 };

@@ -150,6 +150,14 @@ OPENFLUID_ADD_TEST(NAME cmdline-openfluid-RunVerbose
                            "-p" "${OFBUILD_TESTS_BINARY_DIR}"
                            "-v")
 
+OPENFLUID_ADD_TEST(NAME cmdline-openfluid-RunCompact
+                   COMMAND "${OFBUILD_DIST_BIN_DIR}/${OPENFLUID_CMD_APP}"
+                           "run"
+                           "${OFBUILD_TESTS_INPUT_DATASETS_DIR}/OPENFLUID.IN.Coupling"
+                           "${OFBUILD_TESTS_OUTPUT_DATA_DIR}/OPENFLUID.OUT.Verbose"
+                           "-p" "${OFBUILD_TESTS_BINARY_DIR}"
+                           "-s")
+
 
 OPENFLUID_ADD_TEST(NAME cmdline-openfluid-RunQuiet
                    COMMAND "${OFBUILD_DIST_BIN_DIR}/${OPENFLUID_CMD_APP}"
@@ -461,7 +469,7 @@ OPENFLUID_ADD_TEST(NAME cmdline-openfluid-SetupWareset-FromLocal
                    PRE_TEST REMOVE_DIRECTORY "${OFBUILD_TMP_DIR}/cmdline/create-wareset/from-dataset/"
                    PRE_TEST CREATE_DIRECTORY "${OFBUILD_TMP_DIR}/cmdline/"
                    POST_TEST CHECK_FILE_EXIST "${OFBUILD_TMP_DIR}/cmdline/create-wareset/from-dataset/workspace/wares-dev/simulators/spatial.atm.grid.connection-dynamics/CMakeLists.txt"
-                   POST_TEST CHECK_FILE_EXIST "${OFBUILD_TMP_DIR}/cmdline/create-wareset/from-dataset/wares/simulators/fire.surf.prod-spread_ofware20202-sim.${OS_LIB_SUFFIX}" 
+                   POST_TEST CHECK_FILE_EXIST "${OFBUILD_TMP_DIR}/cmdline/create-wareset/from-dataset/wares/simulators/fire.surf.prod-spread${OPENFLUID_SIMULATORS_SUFFIX}.${OS_LIB_SUFFIX}" 
                    POST_TEST CHECK_FILE_EXIST "${OFBUILD_TMP_DIR}/cmdline/create-wareset/from-dataset/OUT/autoAll.csv"
                    POST_TEST CHECK_FILE_EXIST "${OFBUILD_TMP_DIR}/cmdline/create-wareset/from-dataset/wareset-lock.json")
 
