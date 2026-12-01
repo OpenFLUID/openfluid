@@ -59,6 +59,17 @@
 #include <QMessageBox>
 #include <QDesktopServices>
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
+#include <QStyle>
+#include <QStyleHints>
+
+// Dark mode management: disabled here
+// TODO provide dedicated dark mode palette for Qt, cf https://forge.inrae.fr/openfluid/openfluid/-/work_items/1440
+#define OF_LIGHT_MODE \
+  QGuiApplication::styleHints()->setColorScheme(Qt::ColorScheme::Light);
+
+#endif
+
 #include <openfluid/tools/FilesystemPath.hpp>
 #include <openfluid/base/InternalLogger.hpp>
 #include <openfluid/utils/Process.hpp>

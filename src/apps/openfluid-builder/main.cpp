@@ -67,7 +67,7 @@ int main(int argc, char** argv)
     int ExitCode = 0;
 
     INIT_OPENFLUID_QT_APPLICATION_WITH_GUI(argc,argv);
-
+    OF_LIGHT_MODE
     do
     {
       openfluid::base::log::setup(true, "", true);

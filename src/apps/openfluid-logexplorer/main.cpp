@@ -56,6 +56,7 @@
 #include <openfluid/config.hpp>
 #include <openfluid/base/PreferencesManager.hpp>
 #include <openfluid/ui/common/LogExplorerDialog.hpp>
+#include <openfluid/ui/common/UIHelpers.hpp>
 
 
 int main(int argc, char** argv)
@@ -63,7 +64,7 @@ int main(int argc, char** argv)
   try
   {
     INIT_OPENFLUID_QT_APPLICATION_WITH_GUI(argc, argv);
-
+    OF_LIGHT_MODE
     // translations management
     QString Lang = QString::fromStdString(openfluid::base::PreferencesManager::instance()->getUILanguage());
 
