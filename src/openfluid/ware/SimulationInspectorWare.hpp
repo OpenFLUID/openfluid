@@ -45,7 +45,9 @@
 #include <openfluid/ware/SimulationDrivenWare.hpp>
 #include <openfluid/core/BooleanValue.hpp>
 #include <openfluid/core/MatrixValue.hpp>
+#ifndef OPENFLUID_FOR_WASM
 #include <openfluid/core/Datastore.hpp>
+#endif
 #include <openfluid/core/SpatialGraph.hpp>
 
 
@@ -60,8 +62,9 @@ class OPENFLUID_API SimulationInspectorWare : public SimulationDrivenWare
                                   const openfluid::core::UnitID_t& ID);
 
 
+#ifndef OPENFLUID_FOR_WASM
     openfluid::core::Datastore* mp_Datastore;
-
+#endif
 
   protected:
 
@@ -827,7 +830,10 @@ class OPENFLUID_API SimulationInspectorWare : public SimulationDrivenWare
 
 
     SimulationInspectorWare(WareType WType) : SimulationDrivenWare(WType),
-      mp_Datastore(nullptr), mp_SpatialData(nullptr)
+#ifndef OPENFLUID_FOR_WASM
+      mp_Datastore(nullptr), 
+#endif
+      mp_SpatialData(nullptr)
     { }
 
 
@@ -841,11 +847,12 @@ class OPENFLUID_API SimulationInspectorWare : public SimulationDrivenWare
       mp_SpatialData = SGraph;
     }
 
+#ifndef OPENFLUID_FOR_WASM
     void linkToDatastore(openfluid::core::Datastore* DStore)
     {
       mp_Datastore = DStore;
     }
-
+#endif
 };
 
 
