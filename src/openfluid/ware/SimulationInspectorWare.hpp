@@ -76,8 +76,12 @@ class OPENFLUID_API SimulationInspectorWare : public SimulationDrivenWare
 
 
     virtual bool isLinked() const
-    { 
+    {
+#ifndef OPENFLUID_FOR_WASM
       return (SimulationDrivenWare::isLinked() && mp_SpatialData != nullptr && mp_Datastore != nullptr); 
+#else
+      return (SimulationDrivenWare::isLinked() && mp_SpatialData != nullptr); 
+#endif
     }
 
 
