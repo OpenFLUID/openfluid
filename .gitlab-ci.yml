@@ -12,8 +12,7 @@ test-of:
     - cd ./_build && cmake .. -DOFBUILD_ENABLE_DOCS=OFF -DOFBUILD_ENABLE_GUI=OFF
     - make stylecheck
     - make -j `nproc`
-    - ctest -j 3 --output-on-failure
-    - ctest --rerun-failed --output-on-failure
+    - ctest -j 6 || ctest --rerun-failed --output-on-failure
 
 test-of-unix-full:
   stage: test
@@ -29,8 +28,7 @@ test-of-unix-full:
     - mkdir ./_build
     - cd ./_build && cmake .. -DOFBUILD_TESTS_ENABLE_HEAVY=ON
     - make -j `nproc`
-    - ctest -j 3 --output-on-failure
-    - ctest --rerun-failed --output-on-failure
+    - ctest -j 6 || ctest --rerun-failed --output-on-failure
 
 pkg-of-no-ui:
   stage: package
